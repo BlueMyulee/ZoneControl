@@ -6,9 +6,6 @@
 #include "GameFramework/GameModeBase.h"
 #include "ZoneControlGameMode.generated.h"
 
-/**
- *  Simple GameMode for a third person game
- */
 UCLASS(abstract)
 class AZoneControlGameMode : public AGameModeBase
 {
@@ -16,7 +13,6 @@ class AZoneControlGameMode : public AGameModeBase
 
 public:
 	
-	/** Constructor */
 	AZoneControlGameMode();
 };
 

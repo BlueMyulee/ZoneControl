@@ -5,6 +5,8 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
+#include "ZoneGameMode.h"
+#include "ZoneControlCharacter.h"
 
 ACaptureZone::ACaptureZone()
 {
@@ -47,7 +49,6 @@ void ACaptureZone::OnRep_StatusString()
 		StatusText->SetText(FText::FromString(ReplicatedStatus));
 	}
 }
-
 void ACaptureZone::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -56,19 +57,29 @@ void ACaptureZone::Tick(float DeltaTime)
 	if (!HasAuthority() || bGameOver) return;
 
 	TArray<AActor*> OverlappingActors;
-	TriggerSphere->GetOverlappingActors(OverlappingActors, ACharacter::StaticClass());
+	TriggerSphere->GetOverlappingActors(OverlappingActors, AZoneControlCharacter::StaticClass());
 
-	if (OverlappingActors.Num() == 0)
+	TArray<AZoneControlCharacter*> ActivePlayers;
+	for (AActor* Actor : OverlappingActors)
+	{
+		AZoneControlCharacter* PlayerChar = Cast<AZoneControlCharacter>(Actor);
+		if (PlayerChar && !PlayerChar->bIsDead && PlayerChar->Health > 0.f)
+		{
+			ActivePlayers.Add(PlayerChar);
+		}
+	}
+
+	if (ActivePlayers.Num() == 0)
 	{
 		ReplicatedStatus = TEXT("ZONE EMPTY");
 	}
-	else if (OverlappingActors.Num() > 1)
+	else if (ActivePlayers.Num() > 1)
 	{
 		ReplicatedStatus = TEXT("CONTESTED!");
 	}
 	else
 	{
-		ACharacter* CapturingChar = Cast<ACharacter>(OverlappingActors[0]);
+		AZoneControlCharacter* CapturingChar = ActivePlayers[0];
 		APlayerState* PS = CapturingChar ? CapturingChar->GetPlayerState() : nullptr;
 
 		if (PS)
@@ -80,6 +91,7 @@ void ACaptureZone::Tick(float DeltaTime)
 			{
 				bGameOver = true;
 				ReplicatedStatus = FString::Printf(TEXT("WINNER: %s!"), *PS->GetPlayerName());
+				AZoneGameMode::NotifyZoneWinner(this, PS->GetPlayerName());
 			}
 			else
 			{
@@ -88,6 +100,12 @@ void ACaptureZone::Tick(float DeltaTime)
 		}
 	}
 
-	// Force update on Listen Server host as well
+	OnRep_StatusString();
+}
+void ACaptureZone::ResetZone()
+{
+	PlayerScores.Empty();
+	bGameOver = false;
+	ReplicatedStatus = TEXT("CONTEST THE ZONE (30s)");
 	OnRep_StatusString();
 }

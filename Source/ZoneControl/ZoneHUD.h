@@ -10,7 +10,8 @@ enum class EMenuState : uint8
 	MainMenu,
 	NamePrompt,
 	Playing,
-	Paused
+	Paused,
+	GameOver
 };
 
 UCLASS()
@@ -30,11 +31,14 @@ protected:
 	FBox2D ConfirmButtonBox;
 	FBox2D ResumeButtonBox;
 	FBox2D QuitButtonBox;
+	FBox2D PlayAgainButtonBox;
+	FBox2D GameOverQuitButtonBox;
 
 	void OnMouseClick();
 	void OnAnyKeyPressed(FKey Key);
 	void SubmitPlayerName();
 	void TogglePause();
+	void RequestPlayAgain();
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetPlayerName(const FString& NewName);

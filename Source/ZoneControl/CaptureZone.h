@@ -17,6 +17,7 @@ public:
 	ACaptureZone();
 	virtual void Tick(float DeltaTime) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	void ResetZone();
 
 protected:
 	virtual void BeginPlay() override;
@@ -38,6 +39,6 @@ protected:
 
 private:
 	TMap<APlayerState*, float> PlayerScores;
-	float ScoreToWin = 30.0f; // 30 seconds to win
+	float ScoreToWin = 30.0f; 
 	bool bGameOver = false;
 };
